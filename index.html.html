@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xứ Sở Giáng Sinh - Hội Chị Em 🎄</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --red-xmas: #be1e2d;
+            --green-xmas: #00873f;
+            --gold-xmas: #f9a602;
+            --snow: #f2f2f2;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #020111, #191970);
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            min-height: 200vh; /* Tạo không gian cuộn cho sinh động */
+        }
+
+        /* --- Hiệu ứng tuyết rơi nền --- */
+        #snow-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* --- Khung nội dung chính --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header {
+            margin-top: 50px;
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .main-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4.5rem;
+            color: var(--gold-xmas);
+            text-shadow: 0 0 20px var(--red-xmas), 3px 3px 0px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        /* --- Đồng hồ đếm ngược --- */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .count-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 80px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .count-box span {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--gold-xmas);
+        }
+
+        /* --- Khu vực Ảnh Polaroid (2 ảnh) --- */
+        .gallery {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin: 60px 0;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 15px 15px 45px 15px;
+            width: 300px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border-radius: 5px;
+            transition: 0.5s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+        .polaroid p {
+            font-family: 'Pacifico', cursive;
+            color: #333;
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .polaroid:nth-child(1) { transform: rotate(-5deg); }
+        .polaroid:nth-child(2) { transform: rotate(5deg); }
+
+        .polaroid:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 20;
+            box-shadow: 0 0 30px var(--gold-xmas);
+        }
+
+        /* --- Danh sách thành viên --- */
+        .team-tags {
+            margin: 40px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--red-xmas);
+            color: white;
+            padding: 10px 25px;
+            margin: 8px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: 2px solid var(--gold-xmas);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .tag:hover {
+            background: var(--green-xmas);
+            transform: translateY(-5px);
+        }
+
+        /* --- Mục Quà Tặng & Lời Chúc --- */
+        .gift-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 30px;
+            margin: 50px 0;
+            border: 1px dashed var(--gold-xmas);
+        }
+
+        .gift-icon {
+            font-size: 80px;
+            cursor: pointer;
+            transition: 0.4s;
+            display: inline-block;
+            animation: swing 2s infinite;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        #wish-box {
+            display: none;
+            margin-top: 25px;
+            font-size: 1.5rem;
+            line-height: 1.6;
+            color: var(--gold-xmas);
+            animation: zoomIn 0.8s;
+        }
+
+        /* --- Điều ước chung --- */
+        .wish-wall {
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+        }
+
+        #wish-input {
+            padding: 12px; width: 70%; border-radius: 10px; border: none; font-size: 1rem;
+        }
+
+        #add-wish {
+            padding: 12px 20px; border-radius: 10px; border: none;
+            background: var(--green-xmas); color: white; cursor: pointer;
+        }
+
+        /* --- Trình phát nhạc --- */
+        .music-player {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        #play-btn {
+            width: 70px; height: 70px;
+            border-radius: 50%; border: none;
+            background: var(--gold-xmas);
+            font-size: 30px; cursor: pointer;
+            box-shadow: 0 0 20px var(--gold-xmas);
+        }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <audio id="xmas-audio" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-player">
+        <button id="play-btn" onclick="toggleMusic()">🎵</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <p style="letter-spacing: 5px; color: var(--gold-xmas);">WE WISH YOU A</p>
+            <h1 class="main-title">Merry Christmas</h1>
+        </header>
+
+        <div class="countdown-container">
+            <div class="count-box"><span id="days">00</span><label>Ngày</label></div>
+            <div class="count-box"><span id="hours">00</span><label>Giờ</label></div>
+            <div class="count-box"><span id="minutes">00</span><label>Phút</label></div>
+            <div class="count-box"><span id="seconds">00</span><label>Giây</label></div>
+        </div>
+
+        <div class="team-tags">
+            <span class="tag">Hằng 🎀</span>
+            <span class="tag">Hiền 🌸</span>
+            <span class="tag">Thương Huyền 🦢</span>
+            <span class="tag">Khánh Linh 🍓</span>
+            <span class="tag">Dung 🍒</span>
+        </div>
+
+        <div class="gallery">
+            <div class="polaroid">
+                <img src="anh1.jpg" onerror="this.src='https://via.placeholder.com/300x350?text=Kỉ+Niệm+01'">
+                <p>Mãi là chị em ❤️</p>
+            </div>
+            <div class="polaroid">
+                <img src="anh2.jpg" onerror="this.src='https://via.placeholder.com/300x350?text=Kỉ+Niệm+02'">
+                <p>Giáng sinh ấm áp ❄️</p>
+            </div>
+        </div>
+
+        <div class="gift-section">
+            <div class="gift-icon" onclick="openGift()">🎁</div>
+            <h3>Nhấn vào hộp quà để nhận lời chúc!</h3>
+            <div id="wish-box">
+                "Chúc Hằng, Hiền, Huyền, Linh, Dung có một mùa Noel ngập tràn tiếng cười, 
+                luôn xinh đẹp rạng rỡ như những bông tuyết và mãi mãi khăng khít bên nhau nhé!"
+            </div>
+        </div>
+
+        <div class="wish-wall">
+            <h3>✨ Bức tường ước nguyện ✨</h3>
+            <input type="text" id="wish-input" placeholder="Viết điều ước của bạn vào đây...">
+            <button id="add-wish" onclick="postWish()">Ước!</button>
+            <div id="display-wishes" style="margin-top: 20px; font-style: italic; color: #ccc;"></div>
+        </div>
+
+        <footer style="margin: 100px 0 50px; opacity: 0.6;">
+            <p>Nhúm mình mãi đỉnh ❤️ </p>
+        </div>
+    </div>
+
+    <script>
+        // 1. Tuyết rơi (Canvas)
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Snowflake {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.r = Math.random() * 4 + 1;
+                this.d = Math.random() * 1;
+            }
+            draw() {
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                this.y += Math.pow(this.r, 0.5);
+                this.x += Math.sin(this.y / 50);
+                if (this.y > canvas.height) {
+                    this.y = -10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        for(let i=0; i<150; i++) particles.push(new Snowflake());
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateSnow);
+        }
+        animateSnow();
+
+        // 2. Đếm ngược
+        function updateCountdown() {
+            const target = new Date("Dec 25, 2026 00:00:00").getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = d;
+            document.getElementById('hours').innerText = h;
+            document.getElementById('minutes').innerText = m;
+            document.getElementById('seconds').innerText = s;
+        }
+        setInterval(updateCountdown, 1000);
+
+        // 3. Mở quà + Pháo hoa
+        function openGift() {
+            document.getElementById('wish-box').style.display = 'block';
+            confetti({
+                particleCount: 150,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#be1e2d', '#f9a602', '#00873f', '#ffffff']
+            });
+            if(document.getElementById('xmas-audio').paused) toggleMusic();
+        }
+
+        // 4. Nhạc
+        const audio = document.getElementById('xmas-audio');
+        function toggleMusic() {
+            const btn = document.getElementById('play-btn');
+            if (audio.paused) {
+                audio.play();
+                btn.innerHTML = '⏸️';
+                btn.style.background = '#00873f';
+            } else {
+                audio.pause();
+                btn.innerHTML = '🎵';
+                btn.style.background = '#f9a602';
+            }
+        }
+
+        // 5. Viết điều ước
+        function postWish() {
+            const input = document.getElementById('wish-input');
+            const display = document.getElementById('display-wishes');
+            if(input.value.trim() !== "") {
+                const newWish = document.createElement('p');
+                newWish.innerHTML = `✨ ${input.value}`;
+                newWish.style.color = '#fff';
+                display.prepend(newWish);
+                input.value = "";
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.8 } });
+            }
+        }
+    </script>
+</body>
+</html>
